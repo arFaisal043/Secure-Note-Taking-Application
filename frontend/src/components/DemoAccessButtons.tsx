@@ -15,13 +15,13 @@ const DEMO_PRESETS: DemoPreset[] = [
   {
     role: "user",
     label: "Tester User",
-    email: "tester.user@securenotes.app",
+    email: "tester.user@gmail.com",
     password: "TesterUser@123",
   },
   {
     role: "admin",
     label: "Tester Admin",
-    email: "tester.admin@securenotes.app",
+    email: "tester.admin@gmail.com",
     password: "TesterAdmin@123",
   },
 ];
@@ -84,8 +84,8 @@ export default function DemoAccessButtons({
         ))}
       </div>
       <div className="mt-2 text-[11px] text-gray-500 space-y-0.5 text-center">
-        <p>User: tester.user@securenotes.app / TesterUser@123</p>
-        <p>Admin: tester.admin@securenotes.app / TesterAdmin@123</p>
+        <p>User: tester.user@gmail.com / TesterUser@123</p>
+        <p>Admin: tester.admin@gmail.com / TesterAdmin@123</p>
       </div>
     </div>
   );

@@ -99,14 +99,14 @@ export const login: RequestHandler = async (req, res) => {
 const DEMO_ACCOUNTS = {
   user: {
     name: "Tester User",
-    email: "tester.user@securenotes.app",
+    email: "tester.user@gmail.com",
     password: "TesterUser@123",
     role: "user" as const,
     interests: ["notes", "productivity"],
   },
   admin: {
     name: "Tester Admin",
-    email: "tester.admin@securenotes.app",
+    email: "tester.admin@gmail.com",
     password: "TesterAdmin@123",
     role: "admin" as const,
     interests: ["security", "management"],
