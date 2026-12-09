@@ -25,9 +25,6 @@ export default function Interests() {
   return (
     <div className="max-w-3xl mx-auto">
       <h2 className="text-2xl font-bold mb-1">Users Grouped by Interest</h2>
-      <p className="text-sm text-gray-500 mb-4">
-        Aggregation Pipeline (single <code>aggregate()</code> call, one collection)
-      </p>
       {error && <p className="text-red-500 text-sm mb-2">{error}</p>}
       {loading && <p>Loading...</p>}
       <div className="space-y-3">
