@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import authRoutes from "./routes/auth.routes.js";
+import noteRoutes from "./routes/note.routes.js";
+import adminRoutes from "./routes/admin.routes.js";
 
 const app = express();
 
@@ -20,5 +22,9 @@ app.get("/api/health", (req, res) => {
 // ________ Routes ___________________
 
 app.use("/api/auth", authRoutes);
+
+app.use("/api/notes", noteRoutes);
+
+app.use("/api/admin", adminRoutes);
 
 export default app;
