@@ -181,8 +181,8 @@ MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_jwt_secret
 NODE_ENV=development
 
-ADMIN_EMAIL=admin@gmail.com
-ADMIN_PASSWORD=StrongAdminPassword@123
+ADMIN_EMAIL=your_admin_email
+ADMIN_PASSWORD=your_admin_password
 ```
 *(Optional: if your local network refuses `mongodb+srv://` DNS SRV lookups, you can also set `DNS_SERVERS=8.8.8.8,1.1.1.1` locally. Do **not** set `DNS_SERVERS` on Render.)*
 
