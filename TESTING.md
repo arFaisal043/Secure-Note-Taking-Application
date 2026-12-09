@@ -9,6 +9,7 @@ npm test
 The tests start the Express app on a temporary local port and stub database
 model operations. They do not connect to MongoDB Atlas and do not require a
 `.env` file.
+They also verify the frontend origin is accepted for CORS preflight requests.
 
 The suite covers every registered API endpoint:
 

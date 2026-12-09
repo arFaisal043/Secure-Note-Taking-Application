@@ -8,7 +8,12 @@ import adminRoutes from "./routes/admin.routes.js";
 const app = express();
 
 app.use(helmet());
-app.use(cors());
+app.use(cors({
+    origin: (origin, callback) => {
+        const frontendOrigin = process.env.FRONTEND_ORIGIN || "http://localhost:5173";
+        callback(null, !origin || origin === frontendOrigin);
+    },
+}));
 app.use(express.json({ limit: "10kb" }));
 
 app.get("/api/health", (req, res) => {

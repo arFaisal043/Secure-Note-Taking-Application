@@ -109,6 +109,32 @@ test("all API endpoints respond as expected without a database", async (t) => {
       assert.equal((await response.json()).success, true);
     });
 
+    await t.test("CORS preflight allows the frontend origin", async () => {
+      const previousOrigin = process.env.FRONTEND_ORIGIN;
+      process.env.FRONTEND_ORIGIN = "http://localhost:5173";
+      try {
+        const response = await fetch(`${baseUrl}/api/auth/register`, {
+          method: "OPTIONS",
+          headers: {
+            origin: "http://localhost:5173",
+            "access-control-request-method": "POST",
+            "access-control-request-headers": "authorization,content-type",
+          },
+        });
+        assert.equal(response.status, 204);
+        assert.equal(
+          response.headers.get("access-control-allow-origin"),
+          "http://localhost:5173"
+        );
+      } finally {
+        if (previousOrigin === undefined) {
+          delete process.env.FRONTEND_ORIGIN;
+        } else {
+          process.env.FRONTEND_ORIGIN = previousOrigin;
+        }
+      }
+    });
+
     await t.test("POST /api/auth/register", async () => {
       const response = await request("/api/auth/register", "POST", {
         name: "New User",
