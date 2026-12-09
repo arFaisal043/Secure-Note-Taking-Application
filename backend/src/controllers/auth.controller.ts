@@ -96,6 +96,62 @@ export const login: RequestHandler = async (req, res) => {
   }
 };
 
+const DEMO_ACCOUNTS = {
+  user: {
+    name: "Tester User",
+    email: "tester.user@securenotes.app",
+    password: "TesterUser@123",
+    role: "user" as const,
+    interests: ["notes", "productivity"],
+  },
+  admin: {
+    name: "Tester Admin",
+    email: "tester.admin@securenotes.app",
+    password: "TesterAdmin@123",
+    role: "admin" as const,
+    interests: ["security", "management"],
+  },
+};
+
+export const demoLogin: RequestHandler = async (req, res) => {
+  try {
+    const role = req.body.role as keyof typeof DEMO_ACCOUNTS;
+    const preset = DEMO_ACCOUNTS[role];
+
+    let user = await User.findOne({ email: preset.email });
+    if (!user) {
+      const hashedPassword = await bcrypt.hash(preset.password, 12);
+      user = await User.create({
+        name: preset.name,
+        email: preset.email,
+        password: hashedPassword,
+        role: preset.role,
+        interests: preset.interests,
+      });
+    }
+
+    const token = generateToken(user._id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Demo login successful",
+      token,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        interests: user.interests,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Demo login failed",
+    });
+  }
+};
+
 export const getMe: RequestHandler = async (req, res) => {
   return res.status(200).json({
     success: true,

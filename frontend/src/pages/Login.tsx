@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import api, { getErrorMessage, getFieldErrors } from "@/api/axios";
+import DemoAccessButtons from "@/components/DemoAccessButtons";
 import { FieldError } from "@/components/FieldError";
 import { useAuth } from "@/context/AuthContext";
 import type { AuthResponse, LoginPayload } from "@/types";
@@ -90,6 +91,14 @@ export default function Login() {
           Register
         </Link>
       </p>
+      <DemoAccessButtons
+        disabled={isSubmitting}
+        onFillCredentials={(email, password) => {
+          setForm({ email, password });
+          setFieldErrors({});
+        }}
+        onError={setError}
+      />
     </div>
   );
 }

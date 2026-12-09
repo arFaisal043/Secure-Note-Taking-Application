@@ -52,5 +52,12 @@ export const loginSchema = z
   })
   .strict();
 
+export const demoLoginSchema = z
+  .object({
+    role: z.enum(["user", "admin"]),
+  })
+  .strict();
+
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
+export type DemoLoginInput = z.infer<typeof demoLoginSchema>;

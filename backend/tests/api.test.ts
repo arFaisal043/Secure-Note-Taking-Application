@@ -155,6 +155,16 @@ test("all API endpoints respond as expected without a database", async (t) => {
       assert.ok((await response.json()).token);
     });
 
+    await t.test("POST /api/auth/demo-login", async () => {
+      const response = await request("/api/auth/demo-login", "POST", {
+        role: "admin",
+      }, "");
+      assert.equal(response.status, 200);
+      const body = await response.json();
+      assert.ok(body.token);
+      assert.equal(body.user.role, "admin");
+    });
+
     await t.test("GET /api/auth/me", async () => {
       const response = await request("/api/auth/me");
       assert.equal(response.status, 200);
