@@ -13,7 +13,10 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response?.status === 401) {
+    if (
+      err.response?.status === 401 &&
+      window.location.pathname !== "/login"
+    ) {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
       window.location.href = "/login";
@@ -24,9 +27,33 @@ api.interceptors.response.use(
 
 export default api;
 
+interface ApiValidationError {
+  field?: string;
+  message?: string;
+}
+
+interface ApiErrorBody {
+  message?: string;
+  errors?: ApiValidationError[];
+}
+
+export function getFieldErrors(err: unknown): Record<string, string> {
+  if (!axios.isAxiosError(err)) return {};
+  const data = err.response?.data as ApiErrorBody | undefined;
+  const fieldErrors: Record<string, string> = {};
+  for (const issue of data?.errors ?? []) {
+    if (issue.field && issue.message && !fieldErrors[issue.field]) {
+      fieldErrors[issue.field] = issue.message;
+    }
+  }
+  return fieldErrors;
+}
+
 export function getErrorMessage(err: unknown, fallback: string): string {
   if (axios.isAxiosError(err)) {
-    return (err.response?.data as { message?: string })?.message ?? fallback;
+    const data = err.response?.data as ApiErrorBody | undefined;
+    const firstIssue = data?.errors?.find((issue) => issue.message)?.message;
+    return firstIssue ?? data?.message ?? fallback;
   }
   return fallback;
 }

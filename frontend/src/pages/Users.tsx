@@ -1,7 +1,15 @@
 import { useEffect, useState, type FormEvent } from "react";
-import api, { getErrorMessage } from "@/api/axios";
+import api, { getErrorMessage, getFieldErrors } from "@/api/axios";
+import { FieldError } from "@/components/FieldError";
 import Pagination from "@/components/Pagination";
 import type { Role, User, PaginatedUsers } from "@/types";
+import {
+  adminCreateUserSchema,
+  adminUpdateUserSchema,
+  inputClassName,
+  validateForm,
+  type FieldErrors,
+} from "@/validations/schemas";
 
 interface UserForm {
   name: string;
@@ -24,8 +32,10 @@ export default function Users() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [form, setForm] = useState<UserForm>(emptyForm);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [editingId, setEditingId] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const fetchUsers = async (p = 1) => {
     try {
@@ -43,30 +53,42 @@ export default function Users() {
     fetchUsers(page);
   }, [page]);
 
+  const updateField = <K extends keyof UserForm>(field: K, value: UserForm[K]) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+    if (fieldErrors[field]) {
+      setFieldErrors((prev) => ({ ...prev, [field]: "" }));
+    }
+  };
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
+
+    const validation = editingId
+      ? validateForm(adminUpdateUserSchema, form)
+      : validateForm(adminCreateUserSchema, form);
+
+    if (!validation.success) {
+      setFieldErrors(validation.fieldErrors);
+      return;
+    }
+
+    setFieldErrors({});
+    setIsSubmitting(true);
     try {
-      const payload = {
-        name: form.name,
-        email: form.email,
-        role: form.role,
-        interests: form.interests
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-        ...(form.password ? { password: form.password } : {}),
-      };
       if (editingId) {
-        await api.patch(`/admin/users/${editingId}`, payload);
+        await api.patch(`/admin/users/${editingId}`, validation.data);
       } else {
-        await api.post("/admin/users", payload);
+        await api.post("/admin/users", validation.data);
       }
       setForm(emptyForm);
       setEditingId(null);
       fetchUsers(page);
     } catch (err) {
+      setFieldErrors(getFieldErrors(err));
       setError(getErrorMessage(err, "Operation failed"));
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -79,6 +101,15 @@ export default function Users() {
       interests: (u.interests ?? []).join(", "),
     });
     setEditingId(u._id);
+    setFieldErrors({});
+    setError("");
+  };
+
+  const handleCancel = () => {
+    setEditingId(null);
+    setForm(emptyForm);
+    setFieldErrors({});
+    setError("");
   };
 
   const handleDelete = async (id: string) => {
@@ -98,58 +129,80 @@ export default function Users() {
 
       <form
         onSubmit={handleSubmit}
+        noValidate
         className="bg-white p-4 rounded shadow mb-6 grid grid-cols-1 md:grid-cols-2 gap-2"
       >
-        <input
-          placeholder="Name"
-          className="border p-2 rounded"
-          value={form.name}
-          onChange={(e) => setForm({ ...form, name: e.target.value })}
-          required
-        />
-        <input
-          type="email"
-          placeholder="Email"
-          className="border p-2 rounded"
-          value={form.email}
-          onChange={(e) => setForm({ ...form, email: e.target.value })}
-          required
-        />
-        <input
-          type="password"
-          placeholder={editingId ? "New password (optional)" : "Password"}
-          className="border p-2 rounded"
-          value={form.password}
-          onChange={(e) => setForm({ ...form, password: e.target.value })}
-          required={!editingId}
-        />
-        <select
-          className="border p-2 rounded"
-          value={form.role}
-          onChange={(e) =>
-            setForm({ ...form, role: e.target.value as Role })
-          }
-        >
-          <option value="user">user</option>
-          <option value="admin">admin</option>
-        </select>
-        <input
-          placeholder="Interests (comma separated)"
-          className="border p-2 rounded md:col-span-2"
-          value={form.interests}
-          onChange={(e) => setForm({ ...form, interests: e.target.value })}
-        />
+        <div>
+          <input
+            placeholder="Name"
+            className={inputClassName(Boolean(fieldErrors.name))}
+            value={form.name}
+            onChange={(e) => updateField("name", e.target.value)}
+            aria-invalid={Boolean(fieldErrors.name)}
+          />
+          <FieldError message={fieldErrors.name} />
+        </div>
+        <div>
+          <input
+            type="email"
+            placeholder="Email"
+            className={inputClassName(Boolean(fieldErrors.email))}
+            value={form.email}
+            onChange={(e) => updateField("email", e.target.value)}
+            aria-invalid={Boolean(fieldErrors.email)}
+          />
+          <FieldError message={fieldErrors.email} />
+        </div>
+        {!editingId && (
+          <div>
+            <input
+              type="password"
+              placeholder="Password (8-72 chars)"
+              className={inputClassName(Boolean(fieldErrors.password))}
+              value={form.password}
+              onChange={(e) => updateField("password", e.target.value)}
+              aria-invalid={Boolean(fieldErrors.password)}
+            />
+            <FieldError message={fieldErrors.password} />
+          </div>
+        )}
+        <div>
+          <select
+            className={inputClassName(Boolean(fieldErrors.role))}
+            value={form.role}
+            onChange={(e) => updateField("role", e.target.value as Role)}
+            aria-invalid={Boolean(fieldErrors.role)}
+          >
+            <option value="user">user</option>
+            <option value="admin">admin</option>
+          </select>
+          <FieldError message={fieldErrors.role} />
+        </div>
+        <div className={editingId ? "" : "md:col-span-2"}>
+          <input
+            placeholder="Interests (comma separated, max 10)"
+            className={inputClassName(Boolean(fieldErrors.interests))}
+            value={form.interests}
+            onChange={(e) => updateField("interests", e.target.value)}
+            aria-invalid={Boolean(fieldErrors.interests)}
+          />
+          <FieldError message={fieldErrors.interests} />
+        </div>
         <div className="md:col-span-2 flex gap-2">
-          <button className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">
-            {editingId ? "Update User" : "Add User"}
+          <button
+            disabled={isSubmitting}
+            className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 disabled:opacity-50"
+          >
+            {isSubmitting
+              ? "Saving..."
+              : editingId
+              ? "Update User"
+              : "Add User"}
           </button>
           {editingId && (
             <button
               type="button"
-              onClick={() => {
-                setEditingId(null);
-                setForm(emptyForm);
-              }}
+              onClick={handleCancel}
               className="bg-gray-300 px-4 py-2 rounded"
             >
               Cancel

@@ -1,21 +1,38 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import api, { getErrorMessage } from "@/api/axios";
+import { FieldError } from "@/components/FieldError";
 import type { Post, UserPostsResponse } from "@/types";
+import {
+  inputClassName,
+  userIdLookupSchema,
+  validateForm,
+  type FieldErrors,
+} from "@/validations/schemas";
 
 export default function Posts() {
   const [userId, setUserId] = useState("");
   const [posts, setPosts] = useState<Post[]>([]);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
 
-  const fetchPosts = async () => {
-    const trimmed = userId.trim();
-    if (!trimmed) return;
-    setLoading(true);
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
     setError("");
+
+    const validation = validateForm(userIdLookupSchema, { userId });
+    if (!validation.success) {
+      setFieldErrors(validation.fieldErrors);
+      return;
+    }
+
+    setFieldErrors({});
+    setLoading(true);
+    setHasSearched(true);
     try {
       const { data } = await api.get<UserPostsResponse>(
-        `/admin/users/${trimmed}/posts`
+        `/admin/users/${validation.data.userId}/posts`
       );
       setPosts(data.data.posts);
     } catch (err) {
@@ -34,20 +51,33 @@ export default function Posts() {
         <code>$lookup</code>.
       </p>
 
-      <div className="bg-white p-4 rounded shadow mb-6 flex gap-2">
-        <input
-          placeholder="Enter user ID"
-          className="border p-2 rounded flex-1"
-          value={userId}
-          onChange={(e) => setUserId(e.target.value)}
-        />
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="bg-white p-4 rounded shadow mb-6 flex items-start gap-2"
+      >
+        <div className="flex-1">
+          <input
+            placeholder="Enter user ID (24-character hex)"
+            className={inputClassName(Boolean(fieldErrors.userId))}
+            value={userId}
+            onChange={(e) => {
+              setUserId(e.target.value);
+              if (fieldErrors.userId) {
+                setFieldErrors({});
+              }
+            }}
+            aria-invalid={Boolean(fieldErrors.userId)}
+          />
+          <FieldError message={fieldErrors.userId} />
+        </div>
         <button
-          onClick={fetchPosts}
-          className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700"
+          disabled={loading}
+          className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 disabled:opacity-50"
         >
-          Fetch Posts
+          {loading ? "Fetching..." : "Fetch Posts"}
         </button>
-      </div>
+      </form>
 
       {error && <p className="text-red-500 text-sm mb-2">{error}</p>}
       {loading && <p>Loading...</p>}
@@ -66,7 +96,7 @@ export default function Posts() {
             )}
           </div>
         ))}
-        {!loading && !error && posts.length === 0 && userId && (
+        {!loading && !error && hasSearched && posts.length === 0 && (
           <p className="text-gray-500">No posts found for this user.</p>
         )}
       </div>

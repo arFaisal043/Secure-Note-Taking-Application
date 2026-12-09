@@ -1,7 +1,14 @@
 import { useEffect, useState, type FormEvent } from "react";
-import api, { getErrorMessage } from "@/api/axios";
+import api, { getErrorMessage, getFieldErrors } from "@/api/axios";
+import { FieldError } from "@/components/FieldError";
 import Pagination from "@/components/Pagination";
 import type { Note, PaginatedNotes } from "@/types";
+import {
+  inputClassName,
+  noteSchema,
+  validateForm,
+  type FieldErrors,
+} from "@/validations/schemas";
 
 interface NoteForm {
   title: string;
@@ -13,8 +20,10 @@ export default function Notes() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [form, setForm] = useState<NoteForm>({ title: "", content: "" });
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [editingId, setEditingId] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const fetchNotes = async (p = 1) => {
     try {
@@ -32,26 +41,54 @@ export default function Notes() {
     fetchNotes(page);
   }, [page]);
 
+  const updateField = (field: keyof NoteForm, value: string) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+    if (fieldErrors[field]) {
+      setFieldErrors((prev) => ({ ...prev, [field]: "" }));
+    }
+  };
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
+
+    const validation = validateForm(noteSchema, form);
+    if (!validation.success) {
+      setFieldErrors(validation.fieldErrors);
+      return;
+    }
+
+    setFieldErrors({});
+    setIsSubmitting(true);
     try {
       if (editingId) {
-        await api.patch(`/notes/${editingId}`, form);
+        await api.patch(`/notes/${editingId}`, validation.data);
       } else {
-        await api.post("/notes", form);
+        await api.post("/notes", validation.data);
       }
       setForm({ title: "", content: "" });
       setEditingId(null);
       fetchNotes(page);
     } catch (err) {
+      setFieldErrors(getFieldErrors(err));
       setError(getErrorMessage(err, "Operation failed"));
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const handleEdit = (note: Note) => {
     setForm({ title: note.title, content: note.content });
     setEditingId(note._id);
+    setFieldErrors({});
+    setError("");
+  };
+
+  const handleCancel = () => {
+    setEditingId(null);
+    setForm({ title: "", content: "" });
+    setFieldErrors({});
+    setError("");
   };
 
   const handleDelete = async (id: string) => {
@@ -71,34 +108,45 @@ export default function Notes() {
 
       <form
         onSubmit={handleSubmit}
+        noValidate
         className="bg-white p-4 rounded shadow mb-6 space-y-2"
       >
-        <input
-          placeholder="Title"
-          className="w-full border p-2 rounded"
-          value={form.title}
-          onChange={(e) => setForm({ ...form, title: e.target.value })}
-          required
-        />
-        <textarea
-          placeholder="Content"
-          className="w-full border p-2 rounded"
-          rows={3}
-          value={form.content}
-          onChange={(e) => setForm({ ...form, content: e.target.value })}
-          required
-        />
+        <div>
+          <input
+            placeholder="Title"
+            className={inputClassName(Boolean(fieldErrors.title))}
+            value={form.title}
+            onChange={(e) => updateField("title", e.target.value)}
+            aria-invalid={Boolean(fieldErrors.title)}
+          />
+          <FieldError message={fieldErrors.title} />
+        </div>
+        <div>
+          <textarea
+            placeholder="Content"
+            className={inputClassName(Boolean(fieldErrors.content))}
+            rows={3}
+            value={form.content}
+            onChange={(e) => updateField("content", e.target.value)}
+            aria-invalid={Boolean(fieldErrors.content)}
+          />
+          <FieldError message={fieldErrors.content} />
+        </div>
         <div className="flex gap-2">
-          <button className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">
-            {editingId ? "Update" : "Add Note"}
+          <button
+            disabled={isSubmitting}
+            className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 disabled:opacity-50"
+          >
+            {isSubmitting
+              ? "Saving..."
+              : editingId
+              ? "Update"
+              : "Add Note"}
           </button>
           {editingId && (
             <button
               type="button"
-              onClick={() => {
-                setEditingId(null);
-                setForm({ title: "", content: "" });
-              }}
+              onClick={handleCancel}
               className="bg-gray-300 px-4 py-2 rounded"
             >
               Cancel
