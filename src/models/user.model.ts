@@ -10,7 +10,8 @@ export interface IUser extends Document {
   updatedAt: Date;
 }
 
-const userSchema = new Schema<IUser>({
+const userSchema = new Schema<IUser>(
+  {
     name: 
     {
         type: String,
@@ -43,6 +44,7 @@ const userSchema = new Schema<IUser>({
 );
 
 // Indexes
+userSchema.index({ email: 1 }, { unique: true });
 userSchema.index({ createdAt: -1, _id: -1 });
 
 const User = mongoose.model<IUser>("User", userSchema);
