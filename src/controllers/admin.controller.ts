@@ -122,7 +122,6 @@ export const updateUser: RequestHandler = async (req, res) => {
 
 
 
-
 export const deleteUser: RequestHandler = async (req, res) => {
   try {
     const { id } = req.params;
@@ -160,6 +159,137 @@ export const deleteUser: RequestHandler = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to delete user",
+    });
+  }
+};
+
+
+
+export const getAllNotes: RequestHandler = async (req, res) => {
+  try {
+    const page = Math.max(1, Number(req.query.page) || 1);
+    const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 10));
+    const skip = (page - 1) * limit;
+
+    const [notes, total] = await Promise.all([
+      Note.find()
+        .populate("userId", "name email")
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(skip)
+        .limit(limit),
+
+      Note.countDocuments(),
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      notes,
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch all notes",
+    });
+  }
+};
+
+
+
+// Aggregation: Group users by interests
+
+export const getUsersByInterest: RequestHandler = async (_req, res) => {
+  try {
+    const result = await User.collection.aggregate([
+      {
+        $unwind: "$interests",
+      },
+      {
+        $group: {
+          _id: "$interests",
+          totalUsers: { $sum: 1 },
+          users: {
+            $push: {
+              id: "$_id",
+              name: "$name",
+              email: "$email",
+            },
+          },
+        },
+      },
+      {
+        $sort: { totalUsers: -1 },
+      },
+    ]).toArray();
+
+    return res.status(200).json({
+      success: true,
+      data: result,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to group users by interests",
+    });
+  }
+};
+
+
+
+// Aggregation: Retrieve a user's posts using $lookup
+
+export const getUserPosts: RequestHandler = async (req, res) => {
+  try {
+    const id = req.params.id;
+
+    if (typeof id !== "string" || !mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid user ID",
+      });
+    }
+
+    const result = await User.collection.aggregate([
+      {
+        $match: {
+          _id: new mongoose.Types.ObjectId(id),
+        },
+      },
+      {
+        $lookup: {
+          from: "posts",
+          localField: "_id",
+          foreignField: "userId",
+          as: "posts",
+        },
+      },
+      {
+        $project: {
+          password: 0,
+        },
+      },
+    ]).toArray();
+
+    if (!result.length) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: result[0],
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch user posts",
     });
   }
 };
