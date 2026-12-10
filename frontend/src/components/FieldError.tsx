@@ -1,4 +1,6 @@
 export function FieldError({ message }: { message?: string }) {
   if (!message) return null;
-  return <p className="text-red-500 text-xs mt-1">{message}</p>;
+  return (
+    <p className="font-label text-label-sm text-light-error mt-1">{message}</p>
+  );
 }

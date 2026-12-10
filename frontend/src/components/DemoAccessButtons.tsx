@@ -62,28 +62,28 @@ export default function DemoAccessButtons({
   const isBusy = disabled || loadingRole !== null;
 
   return (
-    <div className="mt-5 pt-4 border-t border-gray-200">
-      <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2 text-center">
+    <div className="pt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+      <p className="font-label text-label-sm text-light-on-surface-variant uppercase text-center">
         Quick Demo Access (1-Click)
       </p>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-gutter-sm">
         {DEMO_PRESETS.map((preset) => (
           <button
             key={preset.role}
             type="button"
             disabled={isBusy}
             onClick={() => handleDemoLogin(preset)}
-            className={`py-2 px-3 rounded text-sm font-medium border transition disabled:opacity-50 ${
+            className={`py-2 px-3 rounded-lg font-label text-label-lg border transition-colors duration-state-change ease-state-change disabled:opacity-50 ${
               preset.role === "admin"
-                ? "border-purple-600 text-purple-700 bg-purple-50 hover:bg-purple-100"
-                : "border-indigo-600 text-indigo-700 bg-indigo-50 hover:bg-indigo-100"
+                ? "border-light-on-secondary-container/30 bg-light-secondary-container text-light-on-secondary-container hover:opacity-90"
+                : "border-light-primary/30 bg-light-primary-container text-light-on-primary-container hover:opacity-90"
             }`}
           >
             {loadingRole === preset.role ? "Signing in..." : preset.label}
           </button>
         ))}
       </div>
-      <div className="mt-2 text-[11px] text-gray-500 space-y-0.5 text-center">
+      <div className="font-mono text-[11px] leading-4 text-light-on-surface-variant text-center space-y-0.5">
         <p>User: tester.user@gmail.com / TesterUser@123</p>
         <p>Admin: tester.admin@gmail.com / TesterAdmin@123</p>
       </div>

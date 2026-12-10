@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import api, { getErrorMessage, getFieldErrors } from "@/api/axios";
+import AuthShell from "@/components/AuthShell";
 import DemoAccessButtons from "@/components/DemoAccessButtons";
 import { FieldError } from "@/components/FieldError";
 import { useAuth } from "@/context/AuthContext";
@@ -67,66 +68,94 @@ export default function Register() {
   };
 
   return (
-    <div className="max-w-md mx-auto bg-white p-6 rounded shadow">
-      <h2 className="text-xl font-bold mb-4">Register</h2>
-      {error && <p className="text-red-500 text-sm mb-2">{error}</p>}
-      <form onSubmit={handleSubmit} noValidate className="space-y-3">
-        <div>
+    <AuthShell
+      title="Create Account"
+      subtitle="Register for REST API-powered encrypted notes"
+      error={error}
+      footer={
+        <Link
+          to="/login"
+          className="font-body text-body-md text-light-primary hover:underline rounded-sm px-1"
+        >
+          Already have an account? Login
+        </Link>
+      }
+    >
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-gutter-md">
+        <label className="flex flex-col gap-1.5">
+          <span className="font-label text-label-lg text-light-on-surface">
+            Name
+          </span>
           <input
-            placeholder="Name"
+            placeholder="Alex Chen"
             className={inputClassName(Boolean(fieldErrors.name))}
             value={form.name}
             onChange={(e) => updateField("name", e.target.value)}
             aria-invalid={Boolean(fieldErrors.name)}
           />
           <FieldError message={fieldErrors.name} />
-        </div>
-        <div>
+        </label>
+
+        <label className="flex flex-col gap-1.5">
+          <span className="font-label text-label-lg text-light-on-surface">
+            Email
+          </span>
           <input
             type="email"
-            placeholder="Email"
+            placeholder="alex.chen@gmail.com"
             className={inputClassName(Boolean(fieldErrors.email))}
             value={form.email}
             onChange={(e) => updateField("email", e.target.value)}
             aria-invalid={Boolean(fieldErrors.email)}
           />
           <FieldError message={fieldErrors.email} />
-        </div>
-        <div>
+        </label>
+
+        <label className="flex flex-col gap-1.5">
+          <span className="font-label text-label-lg text-light-on-surface">
+            Password
+          </span>
           <input
             type="password"
-            placeholder="Password (8+ chars, upper, lower, number, symbol)"
+            placeholder="••••••••••••"
             className={inputClassName(Boolean(fieldErrors.password))}
             value={form.password}
             onChange={(e) => updateField("password", e.target.value)}
             aria-invalid={Boolean(fieldErrors.password)}
           />
+          <span className="font-label text-label-sm text-light-on-surface-variant">
+            8–64 chars with uppercase, lowercase, number, and symbol
+          </span>
           <FieldError message={fieldErrors.password} />
-        </div>
-        <div>
+        </label>
+
+        <label className="flex flex-col gap-1.5">
+          <span className="font-label text-label-lg text-light-on-surface">
+            Interests
+          </span>
           <input
-            placeholder="Interests (comma separated, max 10)"
+            placeholder="chess, reading"
             className={inputClassName(Boolean(fieldErrors.interests))}
             value={form.interests}
             onChange={(e) => updateField("interests", e.target.value)}
             aria-invalid={Boolean(fieldErrors.interests)}
           />
+          <span className="font-label text-label-sm text-light-on-surface-variant">
+            Comma-separated topics (e.g., chess, reading)
+          </span>
           <FieldError message={fieldErrors.interests} />
-        </div>
+        </label>
+
         <button
+          type="submit"
           disabled={isSubmitting}
-          className="w-full bg-indigo-600 text-white py-2 rounded hover:bg-indigo-700 disabled:opacity-50"
+          className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-opacity duration-state-change ease-state-change disabled:opacity-50"
         >
-          {isSubmitting ? "Registering..." : "Register"}
+          {isSubmitting ? "Creating account..." : "Register"}
         </button>
       </form>
-      <p className="text-sm mt-3">
-        Have an account?{" "}
-        <Link to="/login" className="text-indigo-600">
-          Login
-        </Link>
-      </p>
+
       <DemoAccessButtons disabled={isSubmitting} onError={setError} />
-    </div>
+    </AuthShell>
   );
 }

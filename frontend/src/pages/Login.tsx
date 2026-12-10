@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import api, { getErrorMessage, getFieldErrors } from "@/api/axios";
+import AuthShell from "@/components/AuthShell";
 import DemoAccessButtons from "@/components/DemoAccessButtons";
 import { FieldError } from "@/components/FieldError";
 import { useAuth } from "@/context/AuthContext";
@@ -52,45 +53,59 @@ export default function Login() {
   };
 
   return (
-    <div className="max-w-md mx-auto bg-white p-6 rounded shadow">
-      <h2 className="text-xl font-bold mb-4">Login</h2>
-      {error && <p className="text-red-500 text-sm mb-2">{error}</p>}
-      <form onSubmit={handleSubmit} noValidate className="space-y-3">
-        <div>
+    <AuthShell
+      title="Welcome Back"
+      subtitle="Sign in to access your SecureNotes workspace"
+      error={error}
+      footer={
+        <Link
+          to="/register"
+          className="font-body text-body-md text-light-primary hover:underline rounded-sm px-1"
+        >
+          Don&apos;t have an account? Register
+        </Link>
+      }
+    >
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-gutter-md">
+        <label className="flex flex-col gap-1.5">
+          <span className="font-label text-label-lg text-light-on-surface">
+            Email
+          </span>
           <input
             type="email"
-            placeholder="Email"
+            placeholder="alex.chen@gmail.com"
             className={inputClassName(Boolean(fieldErrors.email))}
             value={form.email}
             onChange={(e) => updateField("email", e.target.value)}
             aria-invalid={Boolean(fieldErrors.email)}
           />
           <FieldError message={fieldErrors.email} />
-        </div>
-        <div>
+        </label>
+
+        <label className="flex flex-col gap-1.5">
+          <span className="font-label text-label-lg text-light-on-surface">
+            Password
+          </span>
           <input
             type="password"
-            placeholder="Password"
+            placeholder="••••••••••••"
             className={inputClassName(Boolean(fieldErrors.password))}
             value={form.password}
             onChange={(e) => updateField("password", e.target.value)}
             aria-invalid={Boolean(fieldErrors.password)}
           />
           <FieldError message={fieldErrors.password} />
-        </div>
+        </label>
+
         <button
+          type="submit"
           disabled={isSubmitting}
-          className="w-full bg-indigo-600 text-white py-2 rounded hover:bg-indigo-700 disabled:opacity-50"
+          className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-opacity duration-state-change ease-state-change disabled:opacity-50"
         >
-          {isSubmitting ? "Logging in..." : "Login"}
+          {isSubmitting ? "Signing in..." : "Login"}
         </button>
       </form>
-      <p className="text-sm mt-3">
-        No account?{" "}
-        <Link to="/register" className="text-indigo-600">
-          Register
-        </Link>
-      </p>
+
       <DemoAccessButtons
         disabled={isSubmitting}
         onFillCredentials={(email, password) => {
@@ -99,6 +114,6 @@ export default function Login() {
         }}
         onError={setError}
       />
-    </div>
+    </AuthShell>
   );
 }

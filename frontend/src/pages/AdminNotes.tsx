@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api, { getErrorMessage } from "@/api/axios";
+import ErrorBanner from "@/components/ErrorBanner";
 import Pagination from "@/components/Pagination";
 import type { Note, PaginatedNotes } from "@/types";
 
@@ -19,7 +20,7 @@ export default function AdminNotes() {
     (async () => {
       try {
         const { data } = await api.get<PaginatedNotes>(
-          `/admin/notes?page=${page}&limit=10`
+          `/admin/notes?page=${page}&limit=9`
         );
         setNotes(data.notes);
         setTotalPages(data.pagination.totalPages);
@@ -30,24 +31,48 @@ export default function AdminNotes() {
   }, [page]);
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <h2 className="text-2xl font-bold mb-4">All Notes (Admin)</h2>
-      {error && <p className="text-red-500 text-sm mb-2">{error}</p>}
-      <div className="space-y-3">
-        {notes.map((note) => (
-          <div key={note._id} className="bg-white p-4 rounded shadow">
-            <div className="flex justify-between">
-              <h3 className="font-semibold">{note.title}</h3>
-              <span className="text-xs text-gray-500">
-                by {getAuthorLabel(note)}
-              </span>
-            </div>
-            <p className="text-gray-700 whitespace-pre-wrap">{note.content}</p>
+    <div className="flex flex-col gap-gutter-xl">
+      <h1 className="font-headline text-headline-lg text-light-on-surface">
+        All Notes (Admin)
+      </h1>
+
+      <ErrorBanner message={error} />
+
+      <section aria-label="All user notes" className="flex flex-col gap-gutter-md">
+        {notes.length === 0 ? (
+          <div className="bg-light-surface-container-lowest rounded-lg shadow-sm border border-light-outline-variant p-gutter-xl text-center font-body text-body-md text-light-on-surface-variant">
+            No notes found.
           </div>
-        ))}
-        {notes.length === 0 && <p className="text-gray-500">No notes found.</p>}
-      </div>
-      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+            {notes.map((note) => (
+              <article
+                key={note._id}
+                className="bg-light-surface-container-lowest rounded-lg shadow-sm border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md h-full"
+              >
+                <div className="flex flex-col gap-2">
+                  <header>
+                    <h2 className="font-headline text-title-md text-light-on-surface">
+                      {note.title}
+                    </h2>
+                  </header>
+                  <p className="font-body text-body-md text-light-on-surface-variant whitespace-pre-wrap">
+                    {note.content}
+                  </p>
+                </div>
+
+                <footer className="pt-gutter-sm border-t border-light-outline-variant">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-surface-container border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm">
+                    Author: {getAuthorLabel(note)}
+                  </span>
+                </footer>
+              </article>
+            ))}
+          </div>
+        )}
+
+        <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+      </section>
     </div>
   );
 }

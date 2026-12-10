@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import api, { getErrorMessage, getFieldErrors } from "@/api/axios";
+import ErrorBanner from "@/components/ErrorBanner";
 import { FieldError } from "@/components/FieldError";
 import Pagination from "@/components/Pagination";
 import type { Role, User, PaginatedUsers } from "@/types";
@@ -123,149 +124,235 @@ export default function Users() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto">
-      <h2 className="text-2xl font-bold mb-4">Manage Users</h2>
-      {error && <p className="text-red-500 text-sm mb-2">{error}</p>}
+    <div className="flex flex-col gap-gutter-xl">
+      <h1 className="font-headline text-headline-lg text-light-on-surface">
+        Manage Users
+      </h1>
 
-      <form
-        onSubmit={handleSubmit}
-        noValidate
-        className="bg-white p-4 rounded shadow mb-6 grid grid-cols-1 md:grid-cols-2 gap-2"
-      >
-        <div>
-          <input
-            placeholder="Name"
-            className={inputClassName(Boolean(fieldErrors.name))}
-            value={form.name}
-            onChange={(e) => updateField("name", e.target.value)}
-            aria-invalid={Boolean(fieldErrors.name)}
-          />
-          <FieldError message={fieldErrors.name} />
-        </div>
-        <div>
-          <input
-            type="email"
-            placeholder="Email"
-            className={inputClassName(Boolean(fieldErrors.email))}
-            value={form.email}
-            onChange={(e) => updateField("email", e.target.value)}
-            aria-invalid={Boolean(fieldErrors.email)}
-          />
-          <FieldError message={fieldErrors.email} />
-        </div>
-        {!editingId && (
-          <div>
-            <input
-              type="password"
-              placeholder="Password (8-72 chars)"
-              className={inputClassName(Boolean(fieldErrors.password))}
-              value={form.password}
-              onChange={(e) => updateField("password", e.target.value)}
-              aria-invalid={Boolean(fieldErrors.password)}
-            />
-            <FieldError message={fieldErrors.password} />
-          </div>
-        )}
-        <div>
-          <select
-            className={inputClassName(Boolean(fieldErrors.role))}
-            value={form.role}
-            onChange={(e) => updateField("role", e.target.value as Role)}
-            aria-invalid={Boolean(fieldErrors.role)}
-          >
-            <option value="user">user</option>
-            <option value="admin">admin</option>
-          </select>
-          <FieldError message={fieldErrors.role} />
-        </div>
-        <div className={editingId ? "" : "md:col-span-2"}>
-          <input
-            placeholder="Interests (comma separated, max 10)"
-            className={inputClassName(Boolean(fieldErrors.interests))}
-            value={form.interests}
-            onChange={(e) => updateField("interests", e.target.value)}
-            aria-invalid={Boolean(fieldErrors.interests)}
-          />
-          <FieldError message={fieldErrors.interests} />
-        </div>
-        <div className="md:col-span-2 flex gap-2">
-          <button
-            disabled={isSubmitting}
-            className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 disabled:opacity-50"
-          >
-            {isSubmitting
-              ? "Saving..."
-              : editingId
-              ? "Update User"
-              : "Add User"}
-          </button>
-          {editingId && (
-            <button
-              type="button"
-              onClick={handleCancel}
-              className="bg-gray-300 px-4 py-2 rounded"
+      <ErrorBanner message={error} />
+
+      <section aria-labelledby="add-user-heading">
+        <article className="bg-light-surface-container-lowest rounded-lg shadow-sm border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <header>
+            <h2
+              id="add-user-heading"
+              className="font-headline text-headline-md text-light-on-surface"
             >
-              Cancel
-            </button>
-          )}
-        </div>
-      </form>
+              {editingId ? "Edit User" : "Add a User"}
+            </h2>
+          </header>
 
-      <div className="bg-white rounded shadow overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-100">
-            <tr>
-              <th className="text-left p-2">Name</th>
-              <th className="text-left p-2">Email</th>
-              <th className="text-left p-2">Role</th>
-              <th className="text-left p-2">Interests</th>
-              <th className="text-left p-2">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {users.map((u) => (
-              <tr key={u._id} className="border-t">
-                <td className="p-2">{u.name}</td>
-                <td className="p-2">{u.email}</td>
-                <td className="p-2">
-                  <span
-                    className={`px-2 py-0.5 rounded text-xs ${
-                      u.role === "admin"
-                        ? "bg-purple-100 text-purple-700"
-                        : "bg-gray-100 text-gray-700"
-                    }`}
-                  >
-                    {u.role}
-                  </span>
-                </td>
-                <td className="p-2">{(u.interests ?? []).join(", ")}</td>
-                <td className="p-2 space-x-2">
-                  <button
-                    onClick={() => handleEdit(u)}
-                    className="text-indigo-600 hover:underline"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    onClick={() => handleDelete(u._id)}
-                    className="text-red-600 hover:underline"
-                  >
-                    Remove
-                  </button>
-                </td>
-              </tr>
-            ))}
-            {users.length === 0 && (
-              <tr>
-                <td colSpan={5} className="p-4 text-center text-gray-500">
-                  No users found.
-                </td>
-              </tr>
+          <form
+            onSubmit={handleSubmit}
+            noValidate
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-md"
+          >
+            <label className="flex flex-col gap-1.5">
+              <span className="font-label text-label-lg text-light-on-surface">
+                Name
+              </span>
+              <input
+                placeholder="David Kim"
+                className={inputClassName(Boolean(fieldErrors.name))}
+                value={form.name}
+                onChange={(e) => updateField("name", e.target.value)}
+                aria-invalid={Boolean(fieldErrors.name)}
+              />
+              <FieldError message={fieldErrors.name} />
+            </label>
+
+            <label className="flex flex-col gap-1.5">
+              <span className="font-label text-label-lg text-light-on-surface">
+                Email
+              </span>
+              <input
+                type="email"
+                placeholder="david.kim@gmail.com"
+                className={inputClassName(Boolean(fieldErrors.email))}
+                value={form.email}
+                onChange={(e) => updateField("email", e.target.value)}
+                aria-invalid={Boolean(fieldErrors.email)}
+              />
+              <FieldError message={fieldErrors.email} />
+            </label>
+
+            {!editingId && (
+              <label className="flex flex-col gap-1.5">
+                <span className="font-label text-label-lg text-light-on-surface">
+                  Password
+                </span>
+                <input
+                  type="password"
+                  placeholder="••••••••••••"
+                  className={inputClassName(Boolean(fieldErrors.password))}
+                  value={form.password}
+                  onChange={(e) => updateField("password", e.target.value)}
+                  aria-invalid={Boolean(fieldErrors.password)}
+                />
+                <FieldError message={fieldErrors.password} />
+              </label>
             )}
-          </tbody>
-        </table>
-      </div>
-      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+
+            <label className="flex flex-col gap-1.5">
+              <span className="font-label text-label-lg text-light-on-surface">
+                Role
+              </span>
+              <select
+                className={inputClassName(Boolean(fieldErrors.role))}
+                value={form.role}
+                onChange={(e) => updateField("role", e.target.value as Role)}
+                aria-invalid={Boolean(fieldErrors.role)}
+              >
+                <option value="user">User</option>
+                <option value="admin">Admin</option>
+              </select>
+              <FieldError message={fieldErrors.role} />
+            </label>
+
+            <label className="flex flex-col gap-1.5">
+              <span className="font-label text-label-lg text-light-on-surface">
+                Interests
+              </span>
+              <input
+                placeholder="chess, cryptography, reading"
+                className={inputClassName(Boolean(fieldErrors.interests))}
+                value={form.interests}
+                onChange={(e) => updateField("interests", e.target.value)}
+                aria-invalid={Boolean(fieldErrors.interests)}
+              />
+              <FieldError message={fieldErrors.interests} />
+            </label>
+
+            <div className="flex items-end justify-end gap-gutter-sm">
+              {editingId && (
+                <button
+                  type="button"
+                  onClick={handleCancel}
+                  className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change"
+                >
+                  Cancel
+                </button>
+              )}
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full lg:w-auto inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-opacity duration-state-change ease-state-change disabled:opacity-50"
+              >
+                {isSubmitting
+                  ? "Saving..."
+                  : editingId
+                  ? "Update User"
+                  : "Add User"}
+              </button>
+            </div>
+          </form>
+        </article>
+      </section>
+
+      <section aria-label="Users directory" className="flex flex-col gap-gutter-md">
+        <div className="bg-light-surface-container-lowest rounded-lg shadow-sm border border-light-outline-variant overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead className="bg-light-surface-container-low border-b border-light-outline-variant">
+              <tr>
+                <th
+                  scope="col"
+                  className="px-6 py-3.5 font-label text-label-sm text-light-on-surface-variant uppercase"
+                >
+                  Name
+                </th>
+                <th
+                  scope="col"
+                  className="px-6 py-3.5 font-label text-label-sm text-light-on-surface-variant uppercase"
+                >
+                  Email
+                </th>
+                <th
+                  scope="col"
+                  className="px-6 py-3.5 font-label text-label-sm text-light-on-surface-variant uppercase"
+                >
+                  Role
+                </th>
+                <th
+                  scope="col"
+                  className="px-6 py-3.5 font-label text-label-sm text-light-on-surface-variant uppercase"
+                >
+                  Interests
+                </th>
+                <th
+                  scope="col"
+                  className="px-6 py-3.5 font-label text-label-sm text-light-on-surface-variant uppercase text-right"
+                >
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-light-outline-variant">
+              {users.map((u) => (
+                <tr
+                  key={u._id}
+                  className="hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change"
+                >
+                  <td className="px-6 py-4">
+                    <div className="font-label text-label-lg text-light-on-surface">
+                      {u.name}
+                    </div>
+                    <div className="font-mono text-[11px] text-light-outline">
+                      {u._id}
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 font-body text-body-md text-light-on-surface-variant">
+                    {u.email}
+                  </td>
+                  <td className="px-6 py-4">
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-label-sm ${
+                        u.role === "admin"
+                          ? "bg-light-secondary-container text-light-on-secondary-container"
+                          : "bg-light-surface-container border border-light-outline-variant text-light-on-surface-variant"
+                      }`}
+                    >
+                      {u.role === "admin" ? "Admin" : "User"}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 font-body text-body-md text-light-on-surface-variant">
+                    {(u.interests ?? []).length > 0
+                      ? u.interests.join(", ")
+                      : "—"}
+                  </td>
+                  <td className="px-6 py-4 text-right space-x-3 whitespace-nowrap">
+                    <button
+                      type="button"
+                      onClick={() => handleEdit(u)}
+                      className="font-label text-label-lg text-light-primary hover:underline"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(u._id)}
+                      className="font-label text-label-lg text-light-on-error-container hover:underline"
+                    >
+                      Remove
+                    </button>
+                  </td>
+                </tr>
+              ))}
+              {users.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={5}
+                    className="px-6 py-8 text-center font-body text-body-md text-light-on-surface-variant"
+                  >
+                    No users found.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+      </section>
     </div>
   );
 }

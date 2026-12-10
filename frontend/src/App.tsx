@@ -14,59 +14,61 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <Navbar />
-        <main className="max-w-5xl mx-auto px-4 pb-10">
-          <Routes>
-            <Route path="/" element={<Navigate to="/notes" replace />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
+        <div className="min-h-screen flex flex-col bg-light-background text-light-on-background">
+          <Navbar />
+          <main className="flex-1 w-full max-w-6xl mx-auto px-gutter-lg py-gutter-xl">
+            <Routes>
+              <Route path="/" element={<Navigate to="/notes" replace />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
 
-            <Route
-              path="/notes"
-              element={
-                <ProtectedRoute>
-                  <Notes />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/posts"
-              element={
-                <ProtectedRoute adminOnly>
-                  <Posts />
-                </ProtectedRoute>
-              }
-            />
+              <Route
+                path="/notes"
+                element={
+                  <ProtectedRoute>
+                    <Notes />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/posts"
+                element={
+                  <ProtectedRoute adminOnly>
+                    <Posts />
+                  </ProtectedRoute>
+                }
+              />
 
-            {/* Admin-only routes */}
-            <Route
-              path="/users"
-              element={
-                <ProtectedRoute adminOnly>
-                  <Users />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/notes"
-              element={
-                <ProtectedRoute adminOnly>
-                  <AdminNotes />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/interests"
-              element={
-                <ProtectedRoute adminOnly>
-                  <Interests />
-                </ProtectedRoute>
-              }
-            />
+              {/* Admin-only routes */}
+              <Route
+                path="/users"
+                element={
+                  <ProtectedRoute adminOnly>
+                    <Users />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/notes"
+                element={
+                  <ProtectedRoute adminOnly>
+                    <AdminNotes />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/interests"
+                element={
+                  <ProtectedRoute adminOnly>
+                    <Interests />
+                  </ProtectedRoute>
+                }
+              />
 
-            <Route path="*" element={<Navigate to="/notes" replace />} />
-          </Routes>
-        </main>
+              <Route path="*" element={<Navigate to="/notes" replace />} />
+            </Routes>
+          </main>
+        </div>
       </BrowserRouter>
     </AuthProvider>
   );

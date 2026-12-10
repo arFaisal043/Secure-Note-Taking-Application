@@ -122,7 +122,7 @@ export function validateForm<T extends z.ZodType>(
 
 export function inputClassName(hasError: boolean, extra = ""): string {
   const border = hasError
-    ? "border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
-    : "border-gray-300 focus:outline-none focus:ring-1 focus:ring-indigo-500";
-  return `w-full border p-2 rounded ${border} ${extra}`.trim();
+    ? "border-light-error focus:border-light-error focus:ring-1 focus:ring-light-error"
+    : "border-light-outline-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary";
+  return `w-full px-3.5 py-2.5 rounded-lg bg-light-surface-container-lowest border font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none transition-colors duration-state-change ease-state-change ${border} ${extra}`.trim();
 }
